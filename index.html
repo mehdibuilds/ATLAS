@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Atlas Harvest — Mobile Prototype</title>
+  <meta name="description" content="High-fidelity, fully interactive mobile prototype for Atlas Harvest — a marketplace connecting Moroccan farmers and buyers with yield and price predictions.">
+  <meta name="theme-color" content="#F4F2ED">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta property="og:title" content="Atlas Harvest — Mobile Prototype">
+  <meta property="og:description" content="Interactive high-fidelity prototype: predicted yields & prices, buyer requests, reservations, and multi-farm orders.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="shell" id="shell">
+    <aside class="sidebar" aria-label="Screens">
+      <div class="brand-row">
+        <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E9A69"/><stop offset="1" stop-color="#0F4A31"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#slg)"/><circle cx="33" cy="15" r="4" fill="#F2B544"/><path d="M7 36 18.5 18.5l6 8.5 4.5-5.5L41 36z" fill="#fff"/><path d="M24 36c0-4 2-7 6-8-0.3 4-2.5 7-6 8z" fill="#1E7A52"/></svg>
+        <div><div class="name">Atlas Harvest</div><div class="sub">High-fidelity mobile prototype</div></div>
+      </div>
+      <nav id="sideList"></nav>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-top">
+        <div class="seg" id="modeSeg" role="tablist">
+          <button class="on" data-mode="proto">Prototype</button>
+          <button data-mode="gallery">All screens</button>
+        </div>
+      </div>
+      <div class="stage-proto" id="stageProto">
+        <div class="device-wrap" id="deviceWrap">
+          <div class="device" id="device">
+            <div class="device-screen" id="screen">
+              <div id="statusbar"></div>
+              <div class="island" aria-hidden="true"></div>
+              <div class="viewport" id="viewport"></div>
+              <div class="home-ind" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-gallery" id="gallery"></div>
+    </main>
+
+    <aside class="inspector" id="inspector" aria-label="Screen details"></aside>
+  </div>
+
+  <script src="assets/kit.js"></script>
+  <script src="assets/screens.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
