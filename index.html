@@ -11,7 +11,7 @@
   <meta property="og:title" content="Atlas Harvest — Mobile Prototype">
   <meta property="og:description" content="Interactive high-fidelity prototype: predicted yields & prices, buyer requests, reservations, and multi-farm orders.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
   <div class="shell" id="shell">
     <aside class="sidebar" aria-label="Screens">
       <div class="brand-row">
-        <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E9A69"/><stop offset="1" stop-color="#0F4A31"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#slg)"/><circle cx="33" cy="15" r="4" fill="#F2B544"/><path d="M7 36 18.5 18.5l6 8.5 4.5-5.5L41 36z" fill="#fff"/><path d="M24 36c0-4 2-7 6-8-0.3 4-2.5 7-6 8z" fill="#1E7A52"/></svg>
+        <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" style="filter:drop-shadow(0 4px 8px rgba(19,92,59,.22))"><defs><linearGradient id="bgsb" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#33A872"/><stop offset=".55" stop-color="#1A7349"/><stop offset="1" stop-color="#0B432B"/></linearGradient><radialGradient id="hlsb" cx=".25" cy="-.05" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="sunsb" cx=".5" cy=".35" r=".65"><stop offset="0" stop-color="#FFE3A1"/><stop offset=".7" stop-color="#F7B84B"/><stop offset="1" stop-color="#EE9F2F"/></radialGradient><linearGradient id="mtsb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9F4EE"/></linearGradient></defs><rect width="48" height="48" rx="10.8" fill="url(#bgsb)"/><rect width="48" height="48" rx="10.8" fill="url(#hlsb)"/><rect x=".4" y=".4" width="47.2" height="47.2" rx="10.4" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/><circle cx="24" cy="18.5" r="8.8" fill="url(#sunsb)"/><path d="M8.6 36.6 L20.2 21.6 Q24 16.8 27.8 21.6 L39.4 36.6 Q40.6 38.6 38.2 38.6 H9.8 Q7.4 38.6 8.6 36.6 Z" fill="url(#mtsb)"/><path d="M13.6 31.6 Q24 27.8 34.4 31.6 M10.9 35.4 Q24 31.2 37.1 35.4" stroke="#1C7A4F" stroke-width="2.1" fill="none" stroke-linecap="round"/></svg>
         <div><div class="name">Atlas Harvest</div><div class="sub">High-fidelity mobile prototype</div></div>
       </div>
       <nav id="sideList"></nav>
@@ -29,7 +29,7 @@
 
     <main class="stage">
       <div class="stage-top">
-        <div class="seg" id="modeSeg" role="tablist">
+        <div class="seg" id="modeSeg" role="tablist" style="--n:2"><span class="seg-thumb"></span>
           <button class="on" data-mode="proto">Prototype</button>
           <button data-mode="gallery">All screens</button>
         </div>

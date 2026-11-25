@@ -59,9 +59,9 @@ const regionF = () => (REGIONS.find(r => r.id === state.region) || REGIONS[0]).f
 const regionName = () => (REGIONS.find(r => r.id === state.region) || REGIONS[0]).name;
 
 const WELCOME = {
-  ar: { dir: 'rtl', title: 'أطلس هارفست', sub: 'الغلة ديال الفلاح، نيشان ليك. شوف الأثمنة قبل الحصاد، حجز اللي بغيتي، وبيع بلا وسيط.', create: 'سجّل فابور', browse: 'شوف الأثمنة بلا حساب', login: 'عندي حساب · دخول', free: 'فابور للفلاحة والمشترين' },
-  fr: { dir: 'ltr', title: 'Atlas Harvest', sub: 'Les récoltes des fermes marocaines, directement chez vous. Prix prévus, réservation avant récolte, vente sans intermédiaire.', create: 'Créer un compte gratuit', browse: 'Voir les prix sans compte', login: 'J’ai déjà un compte · Connexion', free: 'Gratuit pour agriculteurs et acheteurs' },
-  en: { dir: 'ltr', title: 'Atlas Harvest', sub: 'Harvests from Moroccan farms, straight to you. See predicted prices, reserve before harvest, sell without middlemen.', create: 'Create free account', browse: 'See prices — no account needed', login: 'I have an account · Log in', free: 'Free for farmers and buyers' },
+  ar: { dir: 'rtl', title: 'أطلس هارفست', sub: 'شوف الأثمنة قبل الحصاد، حجز الغلة اللي بغيتي، وشري نيشان من الفلاح.', create: 'سجّل فابور', browse: 'شوف الأثمنة بلا حساب', login: 'عندي حساب · دخول', crop: 'البطاطا', pred: 'الثمن المتوقع · فاس-مكناس' },
+  fr: { dir: 'ltr', title: 'Atlas Harvest', sub: 'Prix prévus, réservation avant récolte et achat direct auprès des fermes marocaines.', create: 'Créer un compte gratuit', browse: 'Voir les prix sans compte', login: 'J’ai déjà un compte · Connexion', crop: 'Pommes de terre', pred: 'Prix prévu · Fès-Meknès' },
+  en: { dir: 'ltr', title: 'Atlas Harvest', sub: 'See predicted prices, reserve before harvest, and buy straight from Moroccan farms.', create: 'Create free account', browse: 'See prices — no account needed', login: 'I already have an account', crop: 'Potatoes', pred: 'Predicted · Fès-Meknès' },
 };
 
 /* Small shared fragments */
@@ -116,27 +116,37 @@ const def = (id, meta, render) => { SCREENS[id] = { id, ...meta, render }; };
 
 /* ---------------- Guest & onboarding ---------------- */
 
-def('welcome', { flow: 'guest', title: 'Welcome', status: 'light',
+def('welcome', { flow: 'guest', title: 'Welcome',
   desc: 'The app opens in Arabic with Darija-friendly wording, and offers French and English. People can browse prices with no account, or sign up for free.',
   reqs: ['NFRx1', 'UN9', 'UN11'] }, () => {
   const L = WELCOME[state.lang];
+  const ar = state.lang === 'ar';
+  const rows = [
+    ['tomato', 'potato', 'carrot', 'orange', 'mint', 'apple'],
+    ['olive', 'strawberry', 'onion', 'pepper', 'eggs', 'zucchini'],
+    ['apple', 'orange', 'tomato', 'potato', 'carrot', 'strawberry'],
+  ];
+  const offs = [-40, 2, -62];
   return {
     cls: 'no-nav',
-    body: `<div class="welcome" dir="${L.dir}">
-      <div class="welcome-art">${atlasArt()}</div>
-      <div class="welcome-body">
-        ${logo(52)}
-        <h1 class="welcome-title">${L.title}</h1>
-        ${state.lang === 'ar' ? '<div class="latin" style="margin:-6px 0 10px">Atlas Harvest</div>' : ''}
-        <p class="welcome-sub">${L.sub}</p>
-        <div class="lang-seg" dir="ltr">
-          <button class="ar ${state.lang === 'ar' ? 'on' : ''}" data-act="lang" data-v="ar">العربية</button>
-          <button class="${state.lang === 'fr' ? 'on' : ''}" data-act="lang" data-v="fr">Français</button>
-          <button class="${state.lang === 'en' ? 'on' : ''}" data-act="lang" data-v="en">English</button>
+    body: `<div class="welcome ${state.langTouched ? '' : 'intro'}">
+      <div class="w-hero" aria-hidden="true">
+        <div class="w-mosaic">${rows.map((r, ri) => `<div class="w-row" style="--o:${offs[ri]}px">${r.map((id, i) => `<span class="w-tile" style="background:${CROPS[id].bg};--d:${120 + (ri * 5 + i) * 35}ms">${CROPS[id].emoji}</span>`).join('')}</div>`).join('')}</div>
+        <div class="w-float" dir="${L.dir}">
+          <span class="crop" style="width:44px;height:44px;border-radius:13px;background:${CROPS.potato.bg};font-size:25px">🥔</span>
+          <div class="grow"><div class="wf-t">${L.crop}</div><div class="wf-s">${icon('sparkles', 12, 'style="display:inline;vertical-align:-1px"')} ${L.pred}</div></div>
+          <div class="wf-r"><div class="wf-p">4.20–5.10</div><div class="wf-s">MAD/kg</div></div>
         </div>
-        <button class="btn btn-light" data-go="signupRole">${L.create}</button>
-        <button class="btn btn-glass" data-go="guestPrices" data-act="asGuest">${icon('eye', 20)}${L.browse}</button>
-        <button class="link" data-act="login">${L.login}</button>
+      </div>
+      <div class="w-body" dir="${L.dir}">
+        <div class="w-icon">${logo(72)}</div>
+        <h1 class="w-title">${L.title}</h1>
+        ${ar ? '<div class="w-latin">Atlas Harvest</div>' : ''}
+        <p class="w-sub">${L.sub}</p>
+        <div class="w-lang" dir="ltr">${seg([['ar', 'العربية'], ['fr', 'Français'], ['en', 'English']], state.lang, 'lang', 'lg')}</div>
+        <button class="btn btn-primary" data-go="signupRole">${L.create}</button>
+        <button class="btn btn-secondary mt8" data-go="guestPrices" data-act="asGuest">${L.browse}</button>
+        <button class="w-link" data-act="login">${L.login}</button>
       </div>
     </div>`,
     contentCls: 'flush no-tab',
@@ -158,8 +168,8 @@ def('guestPrices', { flow: 'guest', title: 'Market prices (guest)', parent: 'wel
       <div class="chips mt12">${REGIONS.map(r => `<button class="chip ${r.id === state.region ? 'on' : ''}" data-act="region" data-v="${r.id}">${r.id === 'all' ? icon('globe', 16) : ''}${r.name}</button>`).join('')}</div>
       <button class="card tap mt16 hstack" style="width:100%;text-align:left;gap:14px" data-go="accuracy">
         ${ring(0.875, 58, 6, 'var(--brand)', '<span style="font-size:15px">88%</span>')}
-        <div class="grow"><div style="font-weight:650;font-size:15.5px;letter-spacing:-.01em">How accurate are we?</div>
-        <div class="muted" style="font-size:13.5px;line-height:18px;margin-top:2px">Real prices fell inside our predicted range in 88% of months last season.</div></div>
+        <div class="grow"><div style="font-weight:650;font-size:16px;letter-spacing:-.01em">How accurate are we?</div>
+        <div class="muted" style="font-size:13px;line-height:18px;margin-top:2px">Real prices fell inside our predicted range in 88% of months last season.</div></div>
         <span style="color:var(--label-3)">${icon('chevR', 20)}</span>
       </button>
       <div class="overline">${regionName()} · Dec 2026 – Apr 2027</div>
@@ -332,19 +342,20 @@ def('farmerHome', { flow: 'farmer', title: 'Farmer home', role: 'farmer',
   reqs: ['FRx3', 'FRx4', 'FRx16', 'FRx23', 'UN13', 'UN14'] }, () => {
   const crops = FIELDS.slice(0, 3);
   return {
-    nav: nav({ title: 'Home', right: `<button class="nav-circle" data-tab="requests" aria-label="Notifications">${icon('bell', 20)}${state.newRequests ? '<span style="position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff"></span>' : ''}</button>` }),
+    nav: nav({ title: 'Home' }),
     body: `
-      <div class="greeting"><div><div class="hi">Wednesday, Nov 25</div><div class="name">Salam, Youssef</div></div>${avatar('Youssef Benali', 46)}</div>
+      <div class="greeting"><div><div class="hi">Wednesday, Nov 25</div><div class="name">Salam, Youssef</div></div>
+        <div class="hstack" style="gap:10px"><button class="nav-circle" data-tab="requests" aria-label="Notifications">${icon('bell', 20)}${state.newRequests ? '<span class="dot-badge"></span>' : ''}</button><button data-tab="account" aria-label="Account">${avatar('Youssef Benali', 44)}</button></div></div>
       <button class="hero" style="display:block;width:100%;text-align:left" data-go="yieldDetail" ${P({ crop: 'potato' })}>
         <div class="eyebrow">${icon('sparkles', 15)}Predicted harvest · Winter 2027</div>
         <div class="big">92–110 <small>tonnes</small></div>
         <div class="meta">3 crops · 4.0 ha · Fès-Meknès · Jan – Apr 2027</div>
-        <div style="margin-top:12px">${crops.map(fl => `<div class="hero-crop"><span style="font-size:20px">${CROPS[fl.crop].emoji}</span><span class="nm">${CROPS[fl.crop].name}</span><div class="grow">${rangeBar(fl.yield[0], fl.yield[1], 0, 60)}</div><span class="vl">${fl.yield[0]}–${fl.yield[1]} t</span></div>`).join('')}</div>
+        <div style="margin-top:12px">${crops.map(fl => `<div class="hero-crop"><span style="font-size:20px">${CROPS[fl.crop].emoji}</span><span class="nm">${CROPS[fl.crop].name}</span><div class="grow">${yieldBar(fl.yield[0], fl.yield[1], 60)}</div><span class="vl">${fl.yield[0]}–${fl.yield[1]} t</span></div>`).join('')}</div>
       </button>
       ${sectionH('This week')}
       <div class="tiles">
-        <button class="tile" data-go="preorders"><div class="ti" style="background:var(--brand-soft);color:var(--brand)">${icon('calendar', 19)}</div><div class="tv">2.1 t</div><div class="tl">pre-ordered for Nov 30 – Dec 6</div></button>
-        <button class="tile" data-tab="requests"><div class="ti" style="background:var(--sky-soft);color:var(--sky)">${icon('inbox', 19)}</div><div class="tv">${state.newRequests} new</div><div class="tl">buyer requests for your crops</div></button>
+        <button class="tile" data-go="preorders"><div class="ti" style="background:var(--brand-soft);color:var(--brand)">${icon('calendar', 19)}</div><div class="tv">2.1 t</div><div class="tl">pre-ordered for next week</div></button>
+        <button class="tile" data-tab="requests"><div class="ti" style="background:var(--sky-soft);color:var(--sky)">${icon('inbox', 19)}</div><div class="tv">${state.newRequests} new</div><div class="tl">buyer requests waiting</div></button>
       </div>
       ${sectionH('Buyers want your crops', 'See all', 'data-tab="requests"')}
       <button class="card tap req-card" data-go="requestDetail">
@@ -401,7 +412,7 @@ def('yieldDetail', { flow: 'farmer', title: 'Yield prediction', parent: 'farmerH
       ${sectionH('Last season')}
       <div class="card hstack" style="gap:14px">
         ${ring(1, 54, 6, 'var(--brand)', icon('check', 22))}
-        <div class="grow"><div style="font-weight:650">Predicted 41–49 t · harvested 47 t</div><div class="muted" style="font-size:13.5px;margin-top:2px">The real yield landed inside the range.</div></div>
+        <div class="grow"><div style="font-weight:650">Predicted 41–49 t · harvested 47 t</div><div class="muted" style="font-size:13px;margin-top:2px">The real yield landed inside the range.</div></div>
       </div>
       ${sectionH('Demand already in')}
       <div class="tiles">
@@ -429,7 +440,7 @@ def('myCrops', { flow: 'farmer', title: 'My crops & land', role: 'farmer',
     ${FIELDS.map(fl => { const c = CROPS[fl.crop]; return `
       <button class="card tap" style="display:block;width:100%;text-align:left" data-go="addCrop" ${P({ edit: fl.id })}>
         <div class="hstack" style="gap:12px">${cropTile(fl.crop, 48)}
-          <div class="grow"><div style="font-size:17px;font-weight:650;letter-spacing:-.01em">${c.name}</div><div class="muted" style="font-size:13.5px">${fl.name} · ${fl.ha} ha · planted ${fl.planted}</div></div>
+          <div class="grow"><div style="font-size:17px;font-weight:650;letter-spacing:-.01em">${c.name}</div><div class="item-s">${fl.name} · ${fl.ha} ha · ${fl.irrigation}</div></div>
           <span style="color:var(--label-3)">${icon('chevR', 20)}</span></div>
         <div class="mt12"><div class="hstack" style="justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">Harvest ${fl.harvest}</span><b class="num">${fl.yield[0]}–${fl.yield[1]} t</b></div>
         <div class="meter"><i style="width:${Math.max(4, fl.progress * 100)}%"></i></div></div>
@@ -573,8 +584,8 @@ def('requestDetail', { flow: 'farmer', title: 'Request detail', parent: 'request
     body: `
       <button class="card tap hstack" style="width:100%;text-align:left;gap:12px;margin-top:6px" data-go="buyerProfile" ${P({ id: r.buyer })}>
         ${avatar(b.name, 48)}
-        <div class="grow"><div style="font-weight:650;font-size:16.5px;display:flex;gap:5px;align-items:center">${b.name} ${b.verified ? verifiedIcon(16) : ''}</div>
-        <div class="hstack" style="gap:6px;margin-top:2px;font-size:13.5px">${stars(b.rating, 13)}<b class="num">${b.rating}</b><span class="muted">· ${b.deals} deals · ${b.onTime}% paid on time</span></div></div>
+        <div class="grow"><div style="font-weight:650;font-size:17px;display:flex;gap:5px;align-items:center">${b.name} ${b.verified ? verifiedIcon(16) : ''}</div>
+        <div class="hstack" style="gap:6px;margin-top:2px;font-size:13px">${stars(b.rating, 13)}<b class="num">${b.rating}</b><span class="muted">· ${b.deals} deals · ${b.onTime}% paid on time</span></div></div>
         <span style="color:var(--label-3)">${icon('chevR', 20)}</span>
       </button>
       <div class="card" style="text-align:center;padding:22px 16px">
@@ -640,7 +651,7 @@ def('makeOffer', { flow: 'farmer', title: 'Make an offer', parent: 'requestDetai
   return {
     nav: nav({ title: 'Your offer', back: 'Request', inline: true }),
     body: `
-      <div class="card hstack" style="gap:12px;margin-top:6px">${cropTile(r.crop, 44)}<div class="grow"><div style="font-weight:600">${BUYERS[r.buyer].name}</div><div class="muted" style="font-size:13.5px">wants ${fmt.qty(r.qty)} ${c.name.toLowerCase()} · ${r.period}</div></div></div>
+      <div class="card hstack" style="gap:12px;margin-top:6px">${cropTile(r.crop, 44)}<div class="grow"><div style="font-weight:600">${BUYERS[r.buyer].name}</div><div class="muted" style="font-size:13px">wants ${fmt.qty(r.qty)} ${c.name.toLowerCase()} · ${r.period}</div></div></div>
       <div class="overline">How much can you offer?</div>
       ${seg([['all', `All ${fmt.qty(r.qty)}`], ['part', 'Part of it']], o.mode, 'offerMode', 'lg')}
       ${o.mode === 'part' ? `<div class="card mt12"><div class="bigval" data-bind="offerQty">${fmt.n(o.qty)} <small>kg</small></div>
@@ -651,7 +662,7 @@ def('makeOffer', { flow: 'farmer', title: 'Make an offer', parent: 'requestDetai
         <div class="sec-row"><div><div class="num" style="font-size:28px;font-weight:750;letter-spacing:-.025em" data-bind="offerPrice">${fmt.n(o.price, 2)}</div><div class="tiny">MAD per kg</div></div>
         <div class="stepper"><button data-act="offerPrice" data-v="-0.1" aria-label="Lower">${icon('minus', 18)}</button><button data-act="offerPrice" data-v="0.1" aria-label="Higher">${icon('plus', 18)}</button></div></div>
         <div class="mt12">${rangeBar(c.price[0], c.price[1], c.price[0] - 1, c.price[1] + 1, o.price)}</div>
-        <div class="hstack mt8" style="justify-content:space-between;font-size:12.5px"><span class="muted">Predicted ${fmt.range(c.price[0], c.price[1])}</span><span class="muted">Market today ${fmt.n(c.last, 2)}</span></div>
+        <div class="hstack mt8" style="justify-content:space-between;font-size:12px"><span class="muted">Predicted ${fmt.range(c.price[0], c.price[1])}</span><span class="muted">Market today ${fmt.n(c.last, 2)}</span></div>
       </div>
       <div class="overline">Delivery date</div>
       <div class="days">${OFFER_DAYS.map((d, i) => `<button class="day ${o.day === i ? 'on' : ''}" data-act="offerDay" data-v="${i}"><span class="dw">${d[0]}</span><span class="dn">${d[1]}</span><span class="dm">${d[2]}</span></button>`).join('')}</div>
@@ -718,7 +729,7 @@ def('preorders', { flow: 'farmer', title: 'Pre-orders this week', parent: 'farme
 }));
 
 const DEALS = [
-  { id: 'd1', buyer: 'daratlas', crop: 'potato', qty: 500, price: 4.6, date: 'Wed, Dec 2', status: 'Deliver Dec 2', tone: 'blue', up: true },
+  { id: 'd1', buyer: 'daratlas', crop: 'potato', qty: 500, price: 4.6, date: 'Wed, Dec 2', status: 'To deliver', tone: 'blue', up: true },
   { id: 'd2', buyer: 'baraka', crop: 'carrot', qty: 300, price: 3.9, date: 'Fri, Nov 27', status: 'Awaiting payment', tone: 'gold', up: true },
   { id: 'd3', buyer: 'lycee', crop: 'onion', qty: 300, price: 3.3, date: 'Nov 18', status: 'Rate buyer', tone: 'green', up: false },
   { id: 'd4', buyer: 'cedres', crop: 'apple', qty: 400, price: 9.2, date: 'Nov 10', status: 'Completed', tone: 'gray', up: false },
@@ -733,16 +744,19 @@ def('deals', { flow: 'farmer', title: 'Deals', role: 'farmer',
       <h1 class="large-title">Deals</h1>
       <div style="margin:6px 0 16px">${seg([['upcoming', 'Upcoming'], ['done', 'Completed']], state.dealTab, 'dealTab', 'lg')}</div>
       ${state.dealTab === 'upcoming' ? `<div class="card hstack" style="gap:14px;margin-bottom:12px"><div class="grow"><div class="tiny">To deliver this week</div><div style="font-size:22px;font-weight:750;letter-spacing:-.02em">800 kg · 3,470 MAD</div></div>${ring(0.35, 50, 6, 'var(--brand)', '<span style="font-size:12px">1/3</span>')}</div>` : ''}
-      ${list.map(d => { const b = BUYERS[d.buyer]; return `
-        <button class="card tap" style="display:block;width:100%;text-align:left" data-go="dealDetail" ${P({ id: d.id })}>
-          <div class="hstack" style="gap:12px">${cropTile(d.crop, 46)}<div class="grow"><div style="font-weight:650;font-size:16px">${fmt.qty(d.qty)} ${CROPS[d.crop].name.toLowerCase()}</div><div class="muted" style="font-size:13.5px">${b.name} · ${d.date}</div></div><span class="pill ${d.tone}">${d.status}</span></div>
-          <div class="hstack mt12" style="justify-content:space-between;padding-top:12px;border-top:.5px solid var(--sep);font-size:14px"><span class="muted">${fmt.n(d.price, 2)} MAD/kg · pay on delivery</span><b class="num">${fmt.mad(d.qty * d.price, 0)}</b></div>
-        </button>`; }).join('')}`,
+      ${list.map(d => itemCard({
+        lead: cropTile(d.crop, 46),
+        title: `${fmt.qty(d.qty)} ${CROPS[d.crop].name.toLowerCase()}`,
+        sub: BUYERS[d.buyer].name,
+        trailing: `<span class="pill ${d.tone}">${d.status}</span>`,
+        foot: `<span class="muted">${icon('calendar', 14, 'style="display:inline;vertical-align:-2px;margin-right:4px"')}${d.date} · ${fmt.n(d.price, 2)} MAD/kg</span><b class="num">${fmt.mad(d.qty * d.price, 0)}</b>`,
+        attrs: `data-go="dealDetail" ${P({ id: d.id })}`,
+      })).join('')}`,
     tab: tabbar('farmer', 'deals'),
   };
 });
 
-def('dealDetail', { flow: 'farmer', title: 'Deal — confirm delivery & payment', parent: 'deals', role: 'farmer', params: { id: 'd1' },
+def('dealDetail', { flow: 'farmer', title: 'Deal progress', parent: 'deals', role: 'farmer', params: { id: 'd1' },
   desc: 'A step-by-step timeline. The farmer confirms delivery, then confirms payment (for example cash on delivery), and is then invited to rate the buyer.',
   reqs: ['FRx24', 'FRx21', 'FRx25', 'UN15'] }, ({ id = 'd1' }) => {
   const d = DEALS.find(x => x.id === id) || DEALS[0]; const b = BUYERS[d.buyer]; const s = state.dealStep;
@@ -794,7 +808,7 @@ def('buyerHome', { flow: 'buyer', title: 'Buyer explore', role: 'buyer',
     <div class="hscroll">${['azrou', 'saiss', 'tadla'].map(fid => { const f = FARMS[fid]; return `
       <button class="near-card press" data-go="farmProfile" ${P({ id: fid })}>
         <div class="cover">${farmArt(f.art)}</div>
-        <div class="nb"><div style="font-weight:650;font-size:15.5px;display:flex;gap:5px;align-items:center">${f.name} ${f.verified ? verifiedIcon(14) : ''}</div>
+        <div class="nb"><div style="font-weight:650;font-size:16px;display:flex;gap:5px;align-items:center">${f.name} ${f.verified ? verifiedIcon(14) : ''}</div>
         <div class="muted" style="font-size:13px;margin-top:2px">${f.town} · ${f.km} km</div>
         <div class="hstack mt8" style="gap:6px;font-size:13px">${icon('starF', 13, 'style="color:#E8A317"')}<b>${f.rating}</b><span class="muted">(${f.reviews})</span>${f.bio ? bioTag() : ''}</div></div>
       </button>`; }).join('')}
@@ -822,7 +836,7 @@ def('search', { flow: 'buyer', title: 'Search crops', parent: 'buyerHome', role:
   };
 });
 
-def('cropDetail', { flow: 'buyer', title: 'Crop detail & availability', parent: 'buyerHome', role: 'buyer', params: { crop: 'potato' },
+def('cropDetail', { flow: 'buyer', title: 'Crop & availability', parent: 'buyerHome', role: 'buyer', params: { crop: 'potato' },
   desc: 'Crop detail for buyers: the predicted price band and a predicted-availability check. Enter crop, period, and quantity to see how many farms are likely to have it.',
   reqs: ['FRx5', 'FRx4', 'FRx9', 'FRx12', 'UN3', 'UN8'] }, ({ crop = 'potato' }) => {
   const c = CROPS[crop]; const s = priceSeries(crop);
@@ -833,10 +847,8 @@ def('cropDetail', { flow: 'buyer', title: 'Crop detail & availability', parent: 
     body: `
       <div class="crop-hero">${cropTile(crop, 64)}<div><h1>${c.name}</h1><div class="ar">${c.ar} · In season ${c.season}</div></div></div>
       <div class="card">
-        <div class="hstack" style="justify-content:space-between"><span class="pill green">${icon('sparkles', 13)}Predicted availability</span><button class="tiny" style="color:var(--brand);font-weight:600" data-sheet="availability">Edit</button></div>
-        <button class="hstack mt12" style="gap:8px;flex-wrap:wrap;width:100%" data-sheet="availability">
-          <span class="chip">${icon('scale', 15)}${fmt.qty(state.avail.qty)}</span><span class="chip">${icon('calendar', 15)}${state.avail.period}</span><span class="chip">${icon('pin', 15)}Within 200 km</span>
-        </button>
+        <span class="pill green">${icon('sparkles', 13)}Predicted availability</span>
+        <button class="query" data-sheet="availability">${icon('search', 16)}<span class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${fmt.qty(state.avail.qty)} <span class="sep-dot">·</span> ${state.avail.period} <span class="sep-dot">·</span> ≤ 200 km</span><span style="color:var(--label-3)">${icon('chevR', 16)}</span></button>
         <div style="font-size:22px;font-weight:750;letter-spacing:-.02em;margin-top:14px">High availability</div>
         <div class="muted" style="font-size:14px;line-height:19px">${farms.length} farms expect <b style="color:var(--label)">${fmt.n(totalT)} t</b> in your period — about ${fmt.n(totalT * 1000 / state.avail.qty)}× what you need.</div>
         <div class="avail-meter">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= 4 ? 'on' : ''}"></i>`).join('')}</div>
@@ -887,12 +899,12 @@ def('farmsList', { flow: 'buyer', title: 'Farms offering a crop', parent: 'cropD
           <div class="farm-stats">
             <div><div class="fs-v">${fmt.n(price, 2)}</div><div class="fs-k">MAD/kg</div></div>
             <div><div class="fs-v">${fmt.qty(qty)}</div><div class="fs-k">expected</div></div>
-            <div><div class="fs-v" style="font-size:13.5px">${win.split(' – ')[0]}</div><div class="fs-k">harvest from</div></div>
+            <div><div class="fs-v" style="font-size:13px">${win.split(' – ')[0]}</div><div class="fs-k">harvest from</div></div>
           </div>
-          <button class="hstack mt12" style="gap:10px;font-size:14.5px;font-weight:500" data-act="toggleCompare" data-v="${fid}"><span class="check ${on ? 'on' : ''}">${on ? icon('check', 15) : ''}</span>Compare</button>
+          <button class="hstack mt12" style="gap:10px;font-size:15px;font-weight:500" data-act="toggleCompare" data-v="${fid}"><span class="check ${on ? 'on' : ''}">${on ? icon('check', 15) : ''}</span>Compare</button>
         </div>`; }).join('')}
       ${shown.length < farms.length ? `<p class="foot center">${farms.length - shown.length} farm${farms.length - shown.length > 1 ? 's' : ''} hidden by filters</p>` : ''}`,
-    footer: `<div class="compare-bar ${n >= 2 ? '' : 'hide'}"><div><div style="font-weight:650">${n} farms selected</div><div style="font-size:12.5px;opacity:.7">Compare price, quantity, harvest</div></div><button class="btn btn-light" data-go="compare" ${P({ crop })}>${icon('columns', 18)}Compare</button></div>`,
+    footer: `<div class="compare-bar ${n >= 2 ? '' : 'hide'}"><div><div style="font-weight:650">${n} farms selected</div><div style="font-size:12px;opacity:.7">Compare price, quantity, harvest</div></div><button class="btn btn-light" data-go="compare" ${P({ crop })}>${icon('columns', 18)}Compare</button></div>`,
     contentCls: 'no-tab',
   };
 });
@@ -917,7 +929,7 @@ def('compare', { flow: 'buyer', title: 'Compare farms', parent: 'farmsList', rol
         ${line('Harvest period', r => `<div class="cmp-cell v" style="font-size:13px">${r.win}</div>`)}
         ${line('Distance', r => `<div class="cmp-cell v ${r.f.km === minK ? 'best' : ''}">${r.f.km} km</div>`)}
         ${line('Rating', r => `<div class="cmp-cell v ${r.f.rating === maxR ? 'best' : ''}">★ ${r.f.rating} <span class="tiny">(${r.f.reviews})</span></div>`)}
-        ${line('Growing methods', r => `<div class="cmp-cell v" style="font-size:12.5px;font-weight:500;line-height:17px;color:var(--label-2)">${r.f.methods.slice(0, 3).join('<br>')}</div>`)}
+        ${line('Growing methods', r => `<div class="cmp-cell v" style="font-size:12px;font-weight:500;line-height:17px;color:var(--label-2)">${r.f.methods.slice(0, 3).join('<br>')}</div>`)}
         ${line('Organic certificate', r => `<div class="cmp-cell v">${r.f.bio ? '<span style="color:#4C7A19">Valid</span>' : '<span class="muted">—</span>'}</div>`)}
         ${line('Payment', r => `<div class="cmp-cell v" style="font-size:13px">On delivery</div>`)}
         ${rows.map((r, i) => `<div class="cmp-cell" style="border-top:.5px solid var(--sep)"><button class="btn btn-primary btn-md" style="font-size:15px" data-go="reserve" ${P({ farm: ids[i], crop })}>Reserve</button></div>`).join('')}
@@ -970,7 +982,7 @@ def('reserve', { flow: 'buyer', title: 'Reserve / pre-order', parent: 'farmProfi
   return {
     nav: nav({ title: 'Reserve', back: 'Back', inline: true }),
     body: `
-      <div class="card hstack" style="gap:12px;margin-top:6px">${cropTile(crop, 52)}<div class="grow"><div style="font-weight:700;font-size:18px;letter-spacing:-.015em">${CROPS[crop].name}</div><div class="muted" style="font-size:13.5px">${f.name} ${f.verified ? verifiedIcon(13) : ''}</div></div><div style="text-align:right"><div class="num" style="font-weight:750;font-size:18px">${fmt.n(price, 2)}</div><div class="tiny">MAD/kg</div></div></div>
+      <div class="card hstack" style="gap:12px;margin-top:6px">${cropTile(crop, 52)}<div class="grow"><div style="font-weight:700;font-size:18px;letter-spacing:-.015em">${CROPS[crop].name}</div><div class="muted" style="font-size:13px">${f.name} ${f.verified ? verifiedIcon(13) : ''}</div></div><div style="text-align:right"><div class="num" style="font-weight:750;font-size:18px">${fmt.n(price, 2)}</div><div class="tiny">MAD/kg</div></div></div>
       <div class="overline">When? <span style="text-transform:none;font-weight:500">· harvest ${win}</span></div>
       <div class="slots">${RES_WEEKS.map((w, i) => `<button class="slot ${r.week === i ? 'on' : ''}" data-act="resWeek" data-v="${i}"><span class="sl">${w.replace('Week of ', '')}</span><span class="ss">${i === 0 ? 'Early harvest' : i === 3 ? 'Late harvest' : 'Peak harvest'}</span></button>`).join('')}</div>
       <div class="overline">How much?</div>
@@ -987,7 +999,7 @@ def('reserve', { flow: 'buyer', title: 'Reserve / pre-order', parent: 'farmProfi
   };
 });
 
-def('cart', { flow: 'buyer', title: 'Cart — several farms', role: 'buyer',
+def('cart', { flow: 'buyer', title: 'Cart (multi-farm)', role: 'buyer',
   desc: 'One cart for several farms. Buyers adjust quantities and choose one delivery date and time slot at checkout.',
   reqs: ['FRx20', 'UN5'] }, () => {
   const groups = {};
@@ -1088,17 +1100,19 @@ def('buyerRequests', { flow: 'buyer', title: 'My requests', role: 'buyer',
       <p class="lede">Post what you need — farmers send you offers.</p>
       <button class="card tap hstack" style="width:100%;text-align:left;gap:14px;background:var(--brand);color:#fff" data-go="postRequest">
         <div style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center">${icon('plus', 24)}</div>
-        <div class="grow"><div style="font-weight:700;font-size:17px">Post a request</div><div style="font-size:13.5px;opacity:.8">Crop, quantity, period — 30 seconds</div></div>${icon('chevR', 20)}
+        <div class="grow"><div style="font-weight:700;font-size:17px">Post a request</div><div style="font-size:13px;opacity:.8">Crop, quantity, period — 30 seconds</div></div>${icon('chevR', 20)}
       </button>
       <div class="overline">Open</div>
-      <button class="card tap" style="display:block;width:100%;text-align:left" data-go="offers">
-        <div class="hstack" style="gap:12px">${cropTile('tomato', 46)}<div class="grow"><div style="font-weight:650;font-size:16px">Tomatoes · 300 kg / week</div><div class="muted" style="font-size:13.5px">December 2026 · weekly</div></div><span class="pill solid">${n} offers</span></div>
-        <div class="hstack mt12" style="gap:-6px;padding-top:12px;border-top:.5px solid var(--sep)"><div class="hstack" style="gap:0">${['Coopérative Souss Bio', 'Jardins du Saïss', 'Ferme Aït Ourir'].map((nm, i) => `<span style="margin-left:${i ? -8 : 0}px;border-radius:50%;box-shadow:0 0 0 2px #fff;display:inline-flex">${avatar(nm, 26)}</span>`).join('')}</div><span class="muted" style="font-size:13.5px;margin-left:8px">Best price 4.90 MAD/kg</span><span class="spacer"></span><span style="color:var(--label-3)">${icon('chevR', 18)}</span></div>
-      </button>
-      <div class="card"><div class="hstack" style="gap:12px">${cropTile('mint', 46)}<div class="grow"><div style="font-weight:650;font-size:16px">Mint · 40 kg</div><div class="muted" style="font-size:13.5px">Dec 10 – 20</div></div><span class="pill blue">1 offer</span></div></div>
-      <div class="card"><div class="hstack" style="gap:12px">${cropTile('potato', 46)}<div class="grow"><div style="font-weight:650;font-size:16px">Potatoes · 800 kg</div><div class="muted" style="font-size:13.5px">Dec 15 – 31 · sent to 9 farms</div></div><span class="pill gray">Waiting</span></div></div>
+      ${itemCard({
+        lead: cropTile('tomato', 46), title: 'Tomatoes · 300 kg / wk', sub: 'December · weekly delivery',
+        trailing: `<span class="pill solid">${n} offers</span>`,
+        foot: `<span class="hstack" style="gap:8px;min-width:0"><span class="hstack" style="gap:0">${['Coopérative Souss Bio', 'Jardins du Saïss', 'Ferme Aït Ourir'].map((nm, i) => `<span style="margin-left:${i ? -8 : 0}px;border-radius:50%;box-shadow:0 0 0 2px #fff;display:inline-flex">${avatar(nm, 24)}</span>`).join('')}</span><span class="muted">Best 4.90 MAD/kg</span></span><span style="color:var(--brand);font-weight:600;white-space:nowrap">Compare</span>`,
+        attrs: 'data-go="offers"',
+      })}
+      ${itemCard({ lead: cropTile('mint', 46), title: 'Mint · 40 kg', sub: 'Dec 10 – 20', trailing: '<span class="pill blue">1 offer</span>' })}
+      ${itemCard({ lead: cropTile('potato', 46), title: 'Potatoes · 800 kg', sub: 'Dec 15 – 31 · sent to 9 farms', trailing: '<span class="pill gray">Waiting</span>' })}
       <div class="overline">Closed</div>
-      <div class="card" style="opacity:.7"><div class="hstack" style="gap:12px">${cropTile('carrot', 46)}<div class="grow"><div style="font-weight:650;font-size:16px">Carrots · 200 kg</div><div class="muted" style="font-size:13.5px">Accepted · Ferme Azrou Verte</div></div><span class="pill green">${icon('check', 12)}Deal</span></div></div>`,
+      ${itemCard({ lead: cropTile('carrot', 46), title: 'Carrots · 200 kg', sub: 'Accepted · Ferme Azrou Verte', trailing: `<span class="pill green">${icon('check', 12)}Deal</span>`, cls: 'dim' })}`,
     tab: tabbar('buyer', 'buyerRequests'),
   };
 });
@@ -1141,16 +1155,16 @@ def('offers', { flow: 'buyer', title: 'Offers received', parent: 'buyerRequests'
   return {
     nav: nav({ title: 'Offers', back: 'Requests', inline: true }),
     body: `
-      <div class="card hstack" style="gap:12px;margin-top:6px">${cropTile('tomato', 44)}<div class="grow"><div style="font-weight:650">Tomatoes · 300 kg / week</div><div class="muted" style="font-size:13.5px">December · deliver to Ifrane</div></div><span class="pill green">${live.length} offers</span></div>
+      <div style="margin-top:6px">${itemCard({ lead: cropTile('tomato', 44), title: 'Tomatoes · 300 kg / wk', sub: 'December · deliver to Ifrane', trailing: `<span class="pill green">${live.length} offers</span>` })}</div>
       <div class="overline">Compare offers</div>
       ${entries.map(([id, o]) => { const f = FARMS[o.farm]; return `
         <div class="card offer-card ${o.status === 'accepted' ? 'accepted' : ''} ${o.status === 'declined' ? 'collapse-out' : ''}" data-offer="${id}" style="max-height:400px">
-          <div class="hstack" style="gap:10px">${avatar(f.farmer, 40)}<div class="grow"><div style="font-weight:650;font-size:15.5px;display:flex;gap:5px;align-items:center">${f.name} ${f.verified ? verifiedIcon(14) : ''}</div><div class="muted" style="font-size:13px">★ ${f.rating} · ${f.town} · ${f.km} km</div></div>${f.bio ? bioTag() : ''}</div>
+          <div class="hstack" style="gap:10px">${avatar(f.farmer, 40)}<div class="grow"><div style="font-weight:650;font-size:16px;display:flex;gap:5px;align-items:center">${f.name} ${f.verified ? verifiedIcon(14) : ''}</div><div class="muted" style="font-size:13px">★ ${f.rating} · ${f.town} · ${f.km} km</div></div>${f.bio ? bioTag() : ''}</div>
           <div class="ob">
             <div><div class="k">Price</div><div class="v num" style="${o.price === best ? 'color:var(--brand)' : ''}">${fmt.n(o.price, 2)} MAD/kg${o.price === best ? ' · best' : ''}</div></div>
             <div><div class="k">Quantity</div><div class="v">${o.qty === o.of ? `All ${o.qty} kg` : `${o.qty} of ${o.of} kg`}</div></div>
             <div><div class="k">Delivery</div><div class="v">${o.date}</div></div>
-            <div><div class="k">Payment</div><div class="v" style="font-size:13.5px">${o.pay}</div></div>
+            <div><div class="k">Payment</div><div class="v" style="font-size:13px">${o.pay}</div></div>
           </div>
           ${!f.verified ? `<div class="note gold mt12" style="padding:8px 12px">${icon('info', 16)}<div>This farm isn’t verified yet.</div></div>` : ''}
           <div class="btn-row mt12">${o.status === 'accepted' ? `<button class="btn btn-secondary btn-md" disabled>${icon('check', 18)}Accepted — deal confirmed</button>` : `<button class="btn btn-tinted btn-md" data-act="declineOffer" data-v="${id}">Decline</button><button class="btn btn-primary btn-md" data-sheet="acceptOffer" ${P({ id })}>Accept</button>`}</div>
@@ -1168,31 +1182,29 @@ def('myOrders', { flow: 'buyer', title: 'Orders & reservations', role: 'buyer',
     <div style="margin:6px 0 16px">${seg([['upcoming', 'Upcoming'], ['past', 'Past']], state.ordersTab, 'ordersTab', 'lg')}</div>
     ${state.ordersTab === 'upcoming' ? `
       <div class="overline" style="margin-top:4px">Next delivery</div>
-      <div class="card">
-        <div class="hstack" style="justify-content:space-between"><div><div style="font-weight:700;font-size:17px">Thu, Nov 26 · 8 – 11 AM</div><div class="muted" style="font-size:13.5px">#AH-2903 · 3 farms · 4 items</div></div><span class="pill blue">Preparing</span></div>
-        <div class="hstack mt12" style="gap:6px">${['potato', 'tomato', 'mint', 'strawberry'].map(c => cropTile(c, 34)).join('')}<span class="spacer"></span><b class="num">1,566 MAD</b></div>
-      </div>
+      ${itemCard({ title: 'Thu, Nov 26 · 8 – 11 AM', sub: '#AH-2903 · 3 farms · 4 items', trailing: '<span class="pill blue">Preparing</span>',
+        foot: `<span class="hstack" style="gap:6px">${['potato', 'tomato', 'mint', 'strawberry'].map(c => cropTile(c, 32)).join('')}</span><b class="num">1,566 MAD</b>` })}
       <div class="overline">Reservations</div>
-      ${state.resv.cancelled ? '' : `<button class="card tap" style="display:block;width:100%;text-align:left" data-go="reservationDetail">
-        <div class="hstack" style="gap:12px">${cropTile('potato', 46)}<div class="grow"><div style="font-weight:650;font-size:16px">${fmt.qty(state.resv.qty)} potatoes</div><div class="muted" style="font-size:13.5px">Ferme Azrou Verte · ${RES_WEEKS[state.resv.week]}</div></div><span class="pill gold">Reserved</span></div>
-        <div class="hstack mt12" style="justify-content:space-between;padding-top:12px;border-top:.5px solid var(--sep);font-size:14px"><span class="muted">Free changes until Feb 8</span><span style="color:var(--brand);font-weight:600">Change or cancel</span></div>
-      </button>`}
-      <div class="card"><div class="hstack" style="gap:12px">${cropTile('carrot', 46)}<div class="grow"><div style="font-weight:650;font-size:16px">300 kg carrots</div><div class="muted" style="font-size:13.5px">Jardins du Saïss · Week of Jan 18</div></div><span class="pill gold">Reserved</span></div></div>
-      <div class="card"><div class="hstack" style="gap:12px">${cropTile('tomato', 46)}<div class="grow"><div style="font-weight:650;font-size:16px">300 kg tomatoes · weekly</div><div class="muted" style="font-size:13.5px">Coopérative Souss Bio · from Dec 8</div></div><span class="pill green">Deal</span></div></div>` : `
-      ${[['#AH-2841', 'Nov 20', 'Ferme Azrou Verte', ['potato', 'carrot'], '2,140', false], ['#AH-2799', 'Nov 12', 'Jardins du Saïss', ['tomato', 'mint'], '865', true], ['#AH-2702', 'Oct 29', 'Domaine Tadla', ['orange'], '1,230', true]].map(([n, d, f, cs, t, rated]) => `
-        <div class="card"><div class="hstack" style="justify-content:space-between"><div><div style="font-weight:650;font-size:16px">${f}</div><div class="muted" style="font-size:13.5px">${n} · delivered ${d}</div></div><b class="num">${t} MAD</b></div>
-        <div class="hstack mt12" style="gap:6px">${cs.map(c => cropTile(c, 32)).join('')}<span class="spacer"></span>${rated ? `<span class="pill gray">${icon('starF', 11)} Rated 5</span>` : `<button class="btn btn-secondary btn-sm" data-go="rateFarm">${icon('star', 16)}Rate farm</button>`}</div></div>`).join('')}`}`,
+      ${state.resv.cancelled ? '' : itemCard({
+        lead: cropTile('potato', 46), title: `${fmt.qty(state.resv.qty)} potatoes`, sub: 'Ferme Azrou Verte', trailing: '<span class="pill gold">Reserved</span>',
+        foot: `<span class="muted">${RES_WEEKS[state.resv.week]}</span><span style="color:var(--brand);font-weight:600;white-space:nowrap">Change or cancel</span>`,
+        attrs: 'data-go="reservationDetail"' })}
+      ${itemCard({ lead: cropTile('carrot', 46), title: '300 kg carrots', sub: 'Jardins du Saïss', trailing: '<span class="pill gold">Reserved</span>', foot: '<span class="muted">Week of Jan 18</span><span class="tiny">Free changes until Jan 11</span>' })}
+      ${itemCard({ lead: cropTile('tomato', 46), title: '300 kg tomatoes / wk', sub: 'Coopérative Souss Bio', trailing: '<span class="pill green">Deal</span>', foot: '<span class="muted">Weekly from Tue, Dec 8</span><b class="num">5.60 MAD/kg</b>' })}` : `
+      ${[['#AH-2841', 'Nov 20', 'Ferme Azrou Verte', ['potato', 'carrot'], '2,140', false], ['#AH-2799', 'Nov 12', 'Jardins du Saïss', ['tomato', 'mint'], '865', true], ['#AH-2702', 'Oct 29', 'Domaine Tadla', ['orange'], '1,230', true]].map(([n, d, f, cs, t, rated]) => itemCard({
+        title: f, sub: `${n} · delivered ${d}`, trailing: `<b class="num" style="font-size:16px">${t} MAD</b>`,
+        foot: `<span class="hstack" style="gap:6px">${cs.map(c => cropTile(c, 32)).join('')}</span>${rated ? `<span class="pill gray">${icon('starF', 11)} You rated 5</span>` : `<button class="btn btn-secondary btn-sm" data-go="rateFarm">${icon('star', 16)}Rate farm</button>`}` })).join('')}`}`,
   tab: tabbar('buyer', 'myOrders'),
 }));
 
-def('reservationDetail', { flow: 'buyer', title: 'Change / cancel reservation', parent: 'myOrders', role: 'buyer',
+def('reservationDetail', { flow: 'buyer', title: 'Edit reservation', parent: 'myOrders', role: 'buyer',
   desc: 'Buyers change the quantity or week of an upcoming reservation, or cancel it. The free-change deadline is stated clearly.',
   reqs: ['FRx22', 'FRx19', 'UN4'] }, () => {
   const r = state.resv; const price = 4.6;
   return {
     nav: nav({ title: 'Reservation', back: 'Orders', inline: true }),
     body: `
-      <div class="card hstack" style="gap:12px;margin-top:6px">${cropTile('potato', 52)}<div class="grow"><div style="font-weight:700;font-size:18px">Potatoes</div><div class="muted" style="font-size:13.5px">Ferme Azrou Verte ${verifiedIcon(13)}</div></div><span class="pill gold">Reserved</span></div>
+      <div class="card hstack" style="gap:12px;margin-top:6px">${cropTile('potato', 52)}<div class="grow"><div style="font-weight:700;font-size:18px">Potatoes</div><div class="muted" style="font-size:13px">Ferme Azrou Verte ${verifiedIcon(13)}</div></div><span class="pill gold">Reserved</span></div>
       <div class="card mt12 timeline">
         <div class="tl-step done"><div class="tl-dot">${icon('check', 15)}</div><div><div class="tt">Reserved</div><div class="ts">Nov 18 · farmer confirmed</div></div></div>
         <div class="tl-step cur"><div class="tl-dot">2</div><div><div class="tt">Growing</div><div class="ts">Predicted harvest Feb 10 – Mar 5</div></div></div>
@@ -1270,7 +1282,7 @@ const SHEETS = {
       <div class="card mt12" style="background:var(--brand-tint);box-shadow:inset 0 0 0 1px rgba(30,122,82,.15)">
         <div class="hstack" style="gap:8px;color:var(--brand-strong);font-weight:650">${icon('sparkles', 17)}Prediction</div>
         <div style="font-size:20px;font-weight:750;letter-spacing:-.02em;margin-top:6px">${Object.keys(FARMS).filter(f => FARMS[f].crops[a.crop]).length} farms · ~${fmt.n(Object.keys(FARMS).filter(f => FARMS[f].crops[a.crop]).reduce((s, f) => s + FARMS[f].crops[a.crop][1], 0) / 1000)} t expected</div>
-        <div class="muted" style="font-size:13.5px">${CROPS[a.crop].name} · ${a.period} · within 200 km of Ifrane</div>
+        <div class="muted" style="font-size:13px">${CROPS[a.crop].name} · ${a.period} · within 200 km of Ifrane</div>
       </div>
       <button class="btn btn-primary mt16" data-act="avGo">Show farms</button>` };
   },

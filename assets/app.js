@@ -120,9 +120,17 @@ function buildScreen(id, params = {}) {
   el.innerHTML = `${out.nav || ''}<div class="content ${out.contentCls || ''}">${out.body}</div>${out.footer || ''}${out.tab || ''}`;
   return { el, p };
 }
+const segIndex = (sg) => [...sg.querySelectorAll('button')].findIndex(b => b.classList.contains('on'));
+function animateThumb(th, from, to) {
+  th.style.transform = `translateX(${to * 100}%)`;
+  if (reduceMotion || from === to || from < 0) return;
+  const s = new Spring(from);
+  s.to(to, { response: 0.34, damping: 1, precision: 0.002, onUpdate: v => { th.style.transform = `translateX(${v * 100}%)`; } });
+}
 function updateEl(entry) {
   const content = entry.el.querySelector('.content');
   const st = content ? content.scrollTop : 0;
+  const prevSegs = [...entry.el.querySelectorAll('.seg')].map(segIndex);
   const { el } = buildScreen(entry.id, entry.params);
   const keep = ['scrolled', 'is-top'].filter(c => entry.el.classList.contains(c));
   entry.el.className = [el.className, ...keep].join(' ');
@@ -130,6 +138,10 @@ function updateEl(entry) {
   entry.el.innerHTML = el.innerHTML;
   const c2 = entry.el.querySelector('.content');
   if (c2) c2.scrollTop = st;
+  [...entry.el.querySelectorAll('.seg')].forEach((sg, k) => {
+    const th = sg.querySelector('.seg-thumb');
+    if (th && prevSegs[k] != null) animateThumb(th, prevSegs[k], segIndex(sg));
+  });
   onScroll(entry.el);
 }
 
@@ -173,6 +185,7 @@ function push(id, params = {}) {
     navAnim.spring.to(1, { response: 0.25, onUpdate: v => { el.style.opacity = v; }, onDone: () => { if (prev) prev.el.style.visibility = 'hidden'; } });
     return;
   }
+  navAnim.pair = { prev, cur: entry, kind: 'push' };
   navAnim.spring.x = 0; navAnim.spring.v = 0;
   applyProgress(prev, entry, 0);
   navAnim.spring.to(1, {
@@ -182,23 +195,27 @@ function push(id, params = {}) {
   });
 }
 
-function pop(velocity = 0, fromP = 1) {
+function pop(velocity = 0, fromP = null) {
   if (stack.length < 2) return;
-  navAnim.spring.finish();
+  const sp = navAnim.spring;
+  const reversing = sp.running && !reduceMotion && navAnim.pair && navAnim.pair.kind === 'push' && navAnim.pair.cur === topEntry();
+  if (!reversing) sp.finish();
   const cur = stack.pop();
   const prev = topEntry();
   prev.el.style.visibility = '';
-  updateEl(prev);
+  if (!reversing) updateEl(prev);
   afterChange();
+  navAnim.pair = { prev, cur, kind: 'pop' };
   const done = () => { cur.el.remove(); prev.el.style.transform = ''; prev.el.style.setProperty('--dim', 0); };
   if (reduceMotion) {
     navAnim.spring.x = 1;
     navAnim.spring.to(0, { response: 0.22, onUpdate: v => { cur.el.style.opacity = v; }, onDone: done });
     return;
   }
-  navAnim.spring.x = fromP; navAnim.spring.v = velocity;
-  applyProgress(prev, cur, fromP);
-  navAnim.spring.to(0, { response: 0.42, damping: 1, onUpdate: v => applyProgress(prev, cur, v), onDone: done });
+  if (fromP != null) { sp.x = fromP; sp.v = velocity; }      // hand-off from a gesture
+  else if (!reversing) { sp.x = 1; sp.v = 0; }               // reversing keeps live value + velocity
+  applyProgress(prev, cur, sp.x);
+  sp.to(0, { response: 0.42, damping: 1, onUpdate: v => applyProgress(prev, cur, v), onDone: done });
 }
 
 function chainFor(id) {
@@ -260,22 +277,30 @@ viewport.addEventListener('scroll', (e) => {
 (function edgeSwipe() {
   let g = null;
   viewport.addEventListener('pointerdown', (e) => {
-    if (stack.length < 2 || navAnim.spring.running || sheet.layer) return;
+    if (stack.length < 2 || sheet.layer) return;
+    const sp = navAnim.spring;
+    const midPush = sp.running && navAnim.pair && navAnim.pair.kind === 'push' && navAnim.pair.cur === topEntry();
+    if (sp.running && !midPush) return;
+    const base = midPush ? sp.x : 1;
     const r = viewport.getBoundingClientRect();
     const x = (e.clientX - r.left) / scale;
-    if (x > 28) return;
-    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, active: false, hist: [] };
+    const edge = (1 - base) * W();                 // leading edge of the top screen, wherever it is now
+    if (x < edge - 16 || x > edge + (midPush ? 48 : 28)) return;
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, active: false, hist: [], base, midPush };
   });
   window.addEventListener('pointermove', (e) => {
     if (!g || e.pointerId !== g.id) return;
     const dx = (e.clientX - g.x0) / scale, dy = (e.clientY - g.y0) / scale;
     if (!g.active) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }
-      if (dx > 10) { g.active = true; try { viewport.setPointerCapture(e.pointerId); } catch (_) {} }
-      else return;
+      if (dx > 10 || (g.midPush && Math.abs(dx) > 4)) {
+        g.active = true; g.xa = dx;
+        if (g.midPush) { g.base = navAnim.spring.x; navAnim.spring.stop(); }
+        try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+      } else return;
     }
     const w = W();
-    const p = 1 - Math.max(0, Math.min(w, dx - 10)) / w;
+    const p = Math.max(0, Math.min(1, g.base - (dx - g.xa) / w));
     g.p = p;
     g.hist.push({ t: performance.now(), x: dx });
     if (g.hist.length > 6) g.hist.shift();
@@ -296,6 +321,7 @@ viewport.addEventListener('scroll', (e) => {
     if (projected > w * 0.45) {
       pop(-vx / w, was.p);
     } else {
+      navAnim.pair = { prev, cur, kind: 'push' };
       navAnim.spring.x = was.p; navAnim.spring.v = -vx / w;
       navAnim.spring.to(1, { response: 0.38, damping: 1, onUpdate: v => applyProgress(prev, cur, v), onDone: () => { prev.el.style.visibility = 'hidden'; prev.el.style.transform = ''; cur.el.style.transform = ''; } });
     }
@@ -307,7 +333,7 @@ viewport.addEventListener('scroll', (e) => {
 /* ---------------- Sheets ---------------- */
 const sheet = { layer: null, el: null, spring: new Spring(0), h: 0, name: null, params: null };
 function openSheet(name, params = {}) {
-  if (sheet.layer) closeSheet(true);
+  if (sheet.layer || sheet.closing) closeSheet(true);
   const s = SHEETS[name](params);
   const layer = document.createElement('div');
   layer.className = 'sheet-layer';
@@ -332,17 +358,31 @@ function refreshSheet() {
   body.innerHTML = s.body; body.scrollTop = st;
 }
 function closeSheet(instant = false, velocity = 0) {
+  if (instant && sheet.closing) { sheet.spring.stop(); sheet.closing.remove(); sheet.closing = null; }
   if (!sheet.layer) return;
   const layer = sheet.layer; const apply = sheet.apply;
   sheet.layer = null;
   root.classList.remove('sheet-open');
   if (instant || reduceMotion) { sheet.spring.stop(); layer.remove(); return; }
-  layer.style.pointerEvents = 'none';
-  sheet.spring.to(sheet.h + 40, { response: 0.34, damping: 1, velocity: velocity || sheet.spring.v, precision: 0.5, onUpdate: apply, onDone: () => layer.remove() });
+  sheet.closing = layer;
+  layer.style.pointerEvents = 'none';           // scrim lets taps through…
+  layer.querySelector('.sheet').style.pointerEvents = 'auto'; // …but the sheet itself can be grabbed back
+  sheet.spring.to(sheet.h + 40, { response: 0.34, damping: 1, velocity: velocity || sheet.spring.v, precision: 0.5, onUpdate: apply,
+    onDone: () => { if (sheet.closing === layer) { sheet.closing = null; layer.remove(); } } });
 }
 function bindSheetDrag() {
   const el = sheet.el; let g = null;
   const start = (e) => {
+    const layer = el.parentNode;
+    if (sheet.closing === layer) {               // caught mid-dismiss: follow the finger from here
+      sheet.spring.stop();
+      sheet.closing = null; sheet.layer = layer;
+      layer.style.pointerEvents = '';
+      root.classList.add('sheet-open');
+      g = { id: e.pointerId, y0: e.clientY, base: sheet.spring.x, hist: [], active: true };
+      el.setPointerCapture(e.pointerId);
+      return;
+    }
     const body = el.querySelector('.sheet-body');
     const onHandle = e.target.closest('.sheet-grab, .sheet-head');
     if (!onHandle && body.scrollTop > 0) return;
@@ -379,13 +419,30 @@ let hudTimer;
 function toast(msg, ic = 'check') {
   let hud = root.querySelector('.hud');
   if (!hud) { hud = document.createElement('div'); hud.className = 'hud'; root.appendChild(hud); }
-  hud.innerHTML = `<span class="hud-ic">${icon(ic, 16)}</span>${msg}`;
+  hud.innerHTML = `<div class="hud-in"><span class="hud-ic">${icon(ic, 15)}</span><span>${msg}</span></div>`;
+  const inner = hud.firstChild;
+  const island = !isMobile();
+  const w = hud.offsetWidth;
+  const sx0 = island ? Math.min(1, 124 / w) : 0.92;
   const s = hud._s || (hud._s = new Spring(0));
-  const apply = v => { hud.style.opacity = Math.min(1, v); hud.style.transform = `translate(-50%, ${(1 - v) * -20}px) scale(${0.9 + 0.1 * v})`; };
-  s.to(1, { response: 0.35, damping: 0.8, onUpdate: apply });
+  const apply = v => {
+    const sx = sx0 + (1 - sx0) * v;
+    if (island) {
+      // starts as the island itself, stretches open, content fades in once there's room
+      hud.style.opacity = 1;
+      hud.style.transform = `translateX(-50%) scaleX(${sx})`;
+      inner.style.transform = `scaleX(${1 / sx})`;
+      inner.style.opacity = Math.max(0, Math.min(1, (v - 0.4) / 0.6));
+    } else {
+      hud.style.opacity = Math.max(0, Math.min(1, v));
+      hud.style.transform = `translateX(-50%) translateY(${(1 - v) * -10}px) scale(${sx})`;
+    }
+  };
+  root.classList.add('hud-on');
+  s.to(1, { response: 0.42, damping: 1, onUpdate: apply });
   if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
   clearTimeout(hudTimer);
-  hudTimer = setTimeout(() => s.to(0, { response: 0.3, damping: 1, onUpdate: apply }), 1900);
+  hudTimer = setTimeout(() => { s.to(0, { response: 0.36, damping: 1, onUpdate: apply, onDone: () => { hud.style.opacity = 0; } }); root.classList.remove('hud-on'); }, 1900);
 }
 
 /* ---------------- Actions ---------------- */
@@ -394,7 +451,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const toggleIn = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
 
 const ACTIONS = {
-  lang: (v) => { state.lang = v; refresh(); },
+  lang: (v) => { state.lang = v; state.langTouched = true; refresh(); },
   setLang: (v) => { state.lang = v; refreshSheet(); refresh(); toast(`Language: ${{ ar: 'العربية', fr: 'Français', en: 'English' }[v]}`, 'globe'); },
   asGuest: () => { state.role = 'guest'; },
   login: () => { state.role = 'farmer'; setStack(['farmerHome']); toast('Welcome back, Youssef'); },
@@ -580,8 +637,11 @@ function statusBarHTML() {
 }
 let galleryBuilt = false;
 function setMode(m) {
+  const segEl = $('#modeSeg');
+  const from = segIndex(segEl);
   shell.classList.toggle('mode-gallery', m === 'gallery');
   document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  animateThumb(segEl.querySelector('.seg-thumb'), from, segIndex(segEl));
   if (m === 'gallery') { buildGallery(); galleryBuilt = true; }
 }
 function syncShell() {

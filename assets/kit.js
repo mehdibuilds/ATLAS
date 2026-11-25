@@ -180,14 +180,8 @@ const verifiedIcon = (s = 16) => `<span class="verified" title="Verified">${icon
 const bioTag = () => `<span class="bio">${icon('leaf', 13)}BIO</span>`;
 
 function logo(size = 40) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-label="Atlas Harvest">
-    <defs><linearGradient id="lg-${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E9A69"/><stop offset="1" stop-color="#0F4A31"/></linearGradient></defs>
-    <rect width="48" height="48" rx="14" fill="url(#lg-${size})"/>
-    <circle cx="33" cy="15" r="4" fill="#F2B544"/>
-    <path d="M7 36 18.5 18.5l6 8.5 4.5-5.5L41 36z" fill="#fff"/>
-    <path d="M18.5 18.5l2.7 4.1-1.4-.6-1.3 1.3-1.3-1.3-1.3.6z" fill="#CFE6D8"/>
-    <path d="M24 36c0-4 2-7 6-8-0.3 4-2.5 7-6 8z" fill="#1E7A52"/>
-  </svg>`;
+  const i = uid();
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" role="img" aria-label="Atlas Harvest"><defs><linearGradient id="bg${i}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#33A872"/><stop offset=".55" stop-color="#1A7349"/><stop offset="1" stop-color="#0B432B"/></linearGradient><radialGradient id="hl${i}" cx=".25" cy="-.05" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="sun${i}" cx=".5" cy=".35" r=".65"><stop offset="0" stop-color="#FFE3A1"/><stop offset=".7" stop-color="#F7B84B"/><stop offset="1" stop-color="#EE9F2F"/></radialGradient><linearGradient id="mt${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9F4EE"/></linearGradient></defs><rect width="48" height="48" rx="10.8" fill="url(#bg${i})"/><rect width="48" height="48" rx="10.8" fill="url(#hl${i})"/><rect x=".4" y=".4" width="47.2" height="47.2" rx="10.4" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/><circle cx="24" cy="18.5" r="8.8" fill="url(#sun${i})"/><path d="M8.6 36.6 L20.2 21.6 Q24 16.8 27.8 21.6 L39.4 36.6 Q40.6 38.6 38.2 38.6 H9.8 Q7.4 38.6 8.6 36.6 Z" fill="url(#mt${i})"/><path d="M13.6 31.6 Q24 27.8 34.4 31.6 M10.9 35.4 Q24 31.2 37.1 35.4" stroke="#1C7A4F" stroke-width="2.1" fill="none" stroke-linecap="round"/></svg>`;
 }
 
 /* Landscape art for farms — deterministic per seed */
@@ -221,30 +215,6 @@ function farmArt(seed = 0) {
     </g>
   </svg>`;
 }
-function atlasArt() {
-  const id = uid();
-  return `<svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="ws${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C98E"/><stop offset=".45" stop-color="#E9A86A"/><stop offset="1" stop-color="#7C9C6B"/></linearGradient>
-      <radialGradient id="wsun${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF4D6"/><stop offset=".6" stop-color="#FFD98A"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
-    </defs>
-    <rect width="400" height="520" fill="url(#ws${id})"/>
-    <circle cx="270" cy="190" r="90" fill="url(#wsun${id})"/>
-    <circle cx="270" cy="190" r="34" fill="#FFF1C9"/>
-    <path d="M0 300 L60 230 L100 258 L170 170 L230 250 L280 200 L340 262 L400 228 V520 H0Z" fill="#7E8F80"/>
-    <path d="M170 170 L192 196 L182 198 L170 186 L158 199 L150 192 Z" fill="#FBF6EC"/>
-    <path d="M280 200 L296 218 L287 219 L280 212 L272 220 L266 215Z" fill="#FBF6EC"/>
-    <path d="M0 330 L80 268 L130 300 L210 240 L290 300 L350 270 L400 290 V520 H0Z" fill="#4F7660"/>
-    <path d="M0 370 C 90 330, 200 380, 300 344 S 380 336, 400 344 V520 H0Z" fill="#2E6B4A"/>
-    <path d="M0 410 C 120 372, 250 420, 400 386 V520 H0Z" fill="#1F5A3C"/>
-    ${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M-10 ${426 + i * 14} C 120 ${392 + i * 14}, 260 ${440 + i * 12}, 410 ${404 + i * 14}" stroke="#154A30" stroke-width="3" fill="none" opacity=".45"/>`).join('')}
-    <g fill="#163F2B">
-      <circle cx="62" cy="352" r="11"/><circle cx="78" cy="348" r="9"/><rect x="68" y="356" width="3" height="12"/>
-      <circle cx="340" cy="330" r="9"/><rect x="339" y="336" width="3" height="10"/>
-    </g>
-  </svg>`;
-}
-
 /* ---------- Charts ---------- */
 function priceSeries(cropId, f = 1) {
   const c = CROPS[cropId];
@@ -261,20 +231,27 @@ function priceSeries(cropId, f = 1) {
   return { labels, actual, bandLo, bandHi, median, today: 3 };
 }
 
+function niceScale(lo, hi, target = 4) {
+  const span = (hi - lo) || 1;
+  const raw = span / target;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(st => st >= raw) || 10 * mag;
+  let min = Math.floor((lo - span * 0.08) / step) * step;
+  let max = Math.ceil((hi + span * 0.08) / step) * step;
+  return { min: +min.toFixed(6), max: +max.toFixed(6), step };
+}
 function lineChart({ labels, bandLo, bandHi, median, actual, today = null, w = 343, h = 176, unit = '', highlight = null, accuracy = false }) {
   const pl = 34, pr = 10, pt = 14, pb = 24;
   const all = [...bandLo, ...bandHi, ...actual].filter(v => v != null);
-  let min = Math.min(...all), max = Math.max(...all);
-  const padv = (max - min) * 0.18 || 1; min -= padv; max += padv;
+  const { min, max, step } = niceScale(Math.min(...all), Math.max(...all));
   const X = i => pl + (i * (w - pl - pr)) / (labels.length - 1);
   const Y = v => pt + (1 - (v - min) / (max - min)) * (h - pt - pb);
-  const ticks = 4;
+  const dec = step < 0.1 ? 2 : step < 1 ? (Math.abs(step * 10 - Math.round(step * 10)) > 1e-6 ? 2 : 1) : 0;
   let g = '';
-  for (let t = 0; t <= ticks; t++) {
-    const v = min + ((max - min) * t) / ticks;
+  for (let v = min; v <= max + 1e-9; v += step) {
     const y = Y(v);
-    g += `<line x1="${pl}" x2="${w - pr}" y1="${y}" y2="${y}" stroke="rgba(18,26,21,.07)" stroke-width="1"/>`;
-    if (t > 0 && t < ticks + 1) g += `<text x="${pl - 6}" y="${y + 3.5}" text-anchor="end">${v.toFixed(v < 10 ? 1 : 0)}</text>`;
+    g += `<line x1="${pl}" x2="${w - pr}" y1="${y}" y2="${y}" stroke="rgba(18,26,21,${v === min ? '.14' : '.06'})" stroke-width="1"/>`;
+    if (v > min) g += `<text x="${pl - 6}" y="${y + 3.5}" text-anchor="end">${v.toFixed(dec)}</text>`;
   }
   labels.forEach((l, i) => { g += `<text x="${X(i)}" y="${h - 6}" text-anchor="middle" ${i === today ? 'style="fill:var(--label);font-weight:600"' : ''}>${l}</text>`; });
   // band
@@ -353,6 +330,9 @@ function ring(pct, size = 64, stroke = 7, color = 'var(--brand)', label = '') {
     </svg><div class="rv">${label}</div></div>`;
 }
 
+function yieldBar(lo, hi, max) {
+  return `<div class="ybar"><i style="width:${(hi / max) * 100}%;opacity:.35"></i><i style="width:${(lo / max) * 100}%"></i></div>`;
+}
 function rangeBar(lo, hi, min, max, mark) {
   const L = ((lo - min) / (max - min)) * 100, R = ((hi - min) / (max - min)) * 100;
   const M = mark != null ? ((mark - min) / (max - min)) * 100 : null;
@@ -392,4 +372,14 @@ function tabbar(role, active) {
 }
 const cta = (inner, meta = '') => `<div class="cta-bar">${meta}${inner}</div>`;
 const sectionH = (title, more = '', moreAttrs = '') => `<div class="section-h"><h2>${title}</h2>${more ? `<button class="more" ${moreAttrs}>${more}</button>` : ''}</div>`;
-const seg = (items, active, action, cls = '') => `<div class="seg ${cls}">${items.map(([v, l]) => `<button class="${v === active ? 'on' : ''}" data-act="${action}" data-v="${v}">${l}</button>`).join('')}</div>`;
+const seg = (items, active, action, cls = '') => {
+  const i = Math.max(0, items.findIndex(([v]) => v === active));
+  return `<div class="seg ${cls}" role="tablist" style="--n:${items.length}"><span class="seg-thumb" style="transform:translateX(${i * 100}%)"></span>${items.map(([v, l]) => `<button role="tab" aria-selected="${v === active}" class="${v === active ? 'on' : ''}" data-act="${action}" data-v="${v}">${l}</button>`).join('')}</div>`;
+};
+/* One consistent list card: single-line title & subtitle, optional trailing + footer */
+function itemCard({ lead = '', title, sub = '', trailing = '', foot = '', attrs = '', cls = '' }) {
+  const tag = attrs ? 'button' : 'div';
+  return `<${tag} class="card item ${attrs ? 'tap' : ''} ${cls}" ${attrs}>
+    <div class="item-row">${lead}<div class="grow"><div class="item-t">${title}</div>${sub ? `<div class="item-s">${sub}</div>` : ''}</div>${trailing}</div>
+    ${foot ? `<div class="item-foot">${foot}</div>` : ''}</${tag}>`;
+}
