@@ -221,7 +221,7 @@ function pop(velocity = 0, fromP = null) {
 function chainFor(id) {
   const chain = [];
   let cur = id;
-  while (cur) { chain.unshift(cur); cur = SCREENS[cur].parent; }
+  while (cur) { chain.unshift(cur); const p = SCREENS[cur].parent; cur = typeof p === 'function' ? p() : p; }
   return chain;
 }
 function setStack(ids, paramsFor = {}, fade = true) {
@@ -532,6 +532,8 @@ const ACTIONS = {
   toast: (v) => toast(v, 'location'),
   noop: () => {},
 };
+
+if (typeof AGENT_ACTIONS !== 'undefined') Object.assign(ACTIONS, AGENT_ACTIONS);
 
 function fillCode() {
   const target = '482913';

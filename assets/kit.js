@@ -63,6 +63,8 @@ const ICONS = {
   hand: '<path d="M7 11.5V6a1.5 1.5 0 0 1 3 0v4.5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V11M16 9a1.5 1.5 0 0 1 3 0v4.5a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.6-2.2L4 14.5a1.6 1.6 0 0 1 2.4-2.1L7 13"/>',
   layers: '<path d="m12 3.5 9 4.8-9 4.8-9-4.8z"/><path d="m3 12.5 9 4.8 9-4.8M3 16.5l9 4.8 9-4.8"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  mic: '<rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  arrowUp: '<path d="M12 19V5.5M6 11.5l6-6 6 6"/>',
   repeat: '<path d="M17 3.5 20.5 7 17 10.5"/><path d="M3.5 12V10A3 3 0 0 1 6.5 7h14M7 20.5 3.5 17 7 13.5"/><path d="M20.5 12v2a3 3 0 0 1-3 3h-14"/>',
 };
 function icon(name, size = 24, extra = '') {
@@ -364,7 +366,8 @@ const TABS = {
   ],
 };
 function tabbar(role, active) {
-  return `<nav class="tabbar">${TABS[role].map(t => {
+  const orb = active === 'cart' ? '' : `<button class="ai-orb" data-go="assistant" aria-label="Ask Atlas Assistant">${icon('sparkles', 24)}</button>`;
+  return `${orb}<nav class="tabbar">${TABS[role].map(t => {
     const on = t.id === active || (t.also || []).includes(active);
     const b = t.badge ? t.badge() : '';
     return `<button class="tab ${on ? 'on' : ''}" data-tab="${t.id}" aria-label="${t.label}">${icon(t.icon, 26, on ? 'stroke-width="2.25"' : '')}${b ? `<span class="tbadge">${b}</span>` : ''}<span>${t.label}</span></button>`;

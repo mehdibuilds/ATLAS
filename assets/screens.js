@@ -372,6 +372,7 @@ def('farmerHome', { flow: 'farmer', title: 'Farmer home', role: 'farmer',
       </div>
       ${sectionH('Quick actions')}
       <div class="list">
+        <button class="row ico" data-go="assistant"><div class="row-icon ai-grad">${icon('sparkles', 18)}</div><div class="grow"><div class="t">Ask the assistant</div><div class="s">Offers, listings and forecasts by voice or text</div></div><span class="chev">${icon('chevR', 20)}</span></button>
         <button class="row ico" data-go="addCrop"><div class="row-icon" style="background:var(--brand)">${icon('sprout', 18)}</div><div class="grow"><div class="t">Add crop or land</div></div><span class="chev">${icon('chevR', 20)}</span></button>
         <button class="row ico" data-go="addProduct"><div class="row-icon" style="background:var(--saffron)">${icon('tag', 18)}</div><div class="grow"><div class="t">List a product for sale</div></div><span class="chev">${icon('chevR', 20)}</span></button>
         <button class="row ico" data-go="accuracy" ${P({ crop: 'potato' })}><div class="row-icon" style="background:var(--sky)">${icon('target', 18)}</div><div class="grow"><div class="t">How accurate are predictions?</div></div><span class="chev">${icon('chevR', 20)}</span></button>
@@ -794,7 +795,7 @@ def('buyerHome', { flow: 'buyer', title: 'Buyer explore', role: 'buyer',
   body: `
     <button class="hstack" style="gap:4px;margin:4px 4px 2px;font-size:14px;color:var(--label-2);font-weight:500" data-sheet="region">${icon('pin', 15)}Restaurant Dar Atlas · Ifrane${icon('chevD', 15)}</button>
     <h1 class="large-title">Find fresh produce</h1>
-    <button class="search mt8" data-go="search">${icon('search', 18)}Search crops, farms…</button>
+    <div class="hstack mt8" style="gap:8px"><button class="search" style="flex:1" data-go="search">${icon('search', 18)}Search crops, farms…</button><button class="ask-btn" data-go="assistant" aria-label="Ask the assistant">${icon('sparkles', 18)}Ask</button></div>
     <button class="hero mt16" style="display:block;width:100%;text-align:left;background:radial-gradient(120% 140% at 100% 0%, #3A8F6A 0%, #1C6B48 45%, #0E4430 100%)" data-sheet="availability">
       <div class="eyebrow">${icon('sparkles', 15)}Predicted availability</div>
       <div style="font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:27px;margin:8px 0 6px">Will I find 800 kg of potatoes in late December?</div>
